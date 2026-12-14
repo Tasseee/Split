@@ -76,6 +76,53 @@ jobs:
           path.write_text(source)
           PY
 
+      - name: Apply FarmSplit 1.2.0 menu confirmation UI
+        shell: bash
+        run: |
+          base64 --decode .source/farmsplit-menu-overlay.tar.xz.b64 > "$RUNNER_TEMP/farmsplit-menu-overlay.tar.xz"
+          tar -xJf "$RUNNER_TEMP/farmsplit-menu-overlay.tar.xz" -C "$RUNNER_TEMP/farmsplit"
+          sed -i 's/^mod_version=.*/mod_version=1.2.0/' "$RUNNER_TEMP/farmsplit/farmsplit/gradle.properties"
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("$RUNNER_TEMP/farmsplit/farmsplit/src/main/java/de/farmsplit/FarmSplitClient.java")
+          source = path.read_text()
+          marker = "    public static void pay(MinecraftClient mc) {"
+          methods = """    /** Confirms a pending payout directly from the menu. */
+          public static void confirmPayout(MinecraftClient mc) {
+              if (mc.player == null) return;
+              FarmData d = FarmData.get();
+              if (d.confirmPendingPayout()) {
+                  mc.player.sendMessage(prefix().append(Text.literal(
+                          "Auszahlung wurde verbucht. Neue Verkäufe bleiben im Zähler.")
+                          .formatted(Formatting.GREEN)), false);
+              } else {
+                  mc.player.sendMessage(prefix().append(Text.literal(
+                          "Keine offene Auszahlung zum Bestätigen.").formatted(Formatting.RED)), false);
+              }
+          }
+
+          /** Cancels a pending payout without changing the open earnings balance. */
+          public static void cancelPayout(MinecraftClient mc) {
+              if (mc.player == null) return;
+              FarmData d = FarmData.get();
+              if (d.cancelPendingPayout()) {
+                  mc.player.sendMessage(prefix().append(Text.literal(
+                          "Offene Auszahlung verworfen. Dein Verdienst bleibt erhalten.")
+                          .formatted(Formatting.YELLOW)), false);
+              } else {
+                  mc.player.sendMessage(prefix().append(Text.literal(
+                          "Keine offene Auszahlung zum Abbrechen.").formatted(Formatting.RED)), false);
+              }
+          }
+
+          """
+          if "public static void confirmPayout(" not in source:
+              if marker not in source:
+                  raise SystemExit("FarmSplitClient pay method not found")
+              source = source.replace(marker, methods + marker, 1)
+          path.write_text(source)
+          PY
+
       - name: Build remapped Minecraft mod JAR
         working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         run: gradle --no-daemon clean build
@@ -84,14 +131,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-1.1.0.jar" dist/farmsplit-1.1.0.jar
-          test -s dist/farmsplit-1.1.0.jar
+          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-1.2.0.jar" dist/farmsplit-1.2.0.jar
+          test -s dist/farmsplit-1.2.0.jar
 
       - name: Upload JAR as workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: FarmSplit-Minecraft-1.21.11
-          path: dist/farmsplit-1.1.0.jar
+          path: dist/farmsplit-1.2.0.jar
           if-no-files-found: error
           retention-days: 30
 
@@ -102,7 +149,7 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: FarmSplit build ${{ github.run_number }}
           body: "Automatisch erstellter FarmSplit-Build für Minecraft 1.21.11."
-          files: dist/farmsplit-1.1.0.jar
+          files: dist/farmsplit-1.2.0.jar
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
