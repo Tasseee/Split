@@ -84,7 +84,8 @@ jobs:
           sed -i 's/^mod_version=.*/mod_version=1.2.0/' "$RUNNER_TEMP/farmsplit/farmsplit/gradle.properties"
           python3 - <<'PY'
           from pathlib import Path
-          path = Path("$RUNNER_TEMP/farmsplit/farmsplit/src/main/java/de/farmsplit/FarmSplitClient.java")
+          import os
+          path = Path(os.environ["RUNNER_TEMP"]) / "farmsplit/farmsplit/src/main/java/de/farmsplit/FarmSplitClient.java"
           source = path.read_text()
           marker = "    public static void pay(MinecraftClient mc) {"
           methods = """    /** Confirms a pending payout directly from the menu. */
