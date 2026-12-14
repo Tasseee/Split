@@ -2,15 +2,13 @@
 
 Client-side Fabric mod for Minecraft **1.21.11**.
 
-This repository contains the reviewed FarmSplit source package in `.source/farmsplit-source.zip`. GitHub Actions extracts it, builds the remapped mod JAR with Java 21 and Gradle, then publishes the JAR.
+The reviewed project source is stored in `.source/farmsplit-source.tar.xz.b64`. The GitHub Actions workflow decodes and extracts it, builds the remapped mod JAR with Java 21 and Gradle, uploads the JAR as a workflow artifact, and publishes successful builds as GitHub Releases.
 
 ## Download the mod
 
-The latest successful build is published here:
-
 [Download the latest FarmSplit JAR](https://github.com/Tasseee/Split/releases/latest/download/farmsplit-1.0.0.jar)
 
-You can also find the build logs under the **Actions** tab.
+Build logs and the temporary workflow artifact are available under the **Actions** tab.
 
 ## Build details
 
