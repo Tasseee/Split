@@ -1,12 +1,14 @@
-# FarmSplit
+# FarmSplit 1.1.0
 
-Client-side Fabric mod for Minecraft **1.21.11**.
+Client-side Fabric mod for Minecraft **1.21.11** with a live HUD, session stats and target tracking.
 
 The reviewed project source is stored in `.source/farmsplit-source.tar.xz.b64`. The GitHub Actions workflow decodes and extracts it, builds the remapped mod JAR with Java 21 and Gradle, uploads the JAR as a workflow artifact, and publishes successful builds as GitHub Releases.
 
 ## Download the mod
 
 [Download the latest FarmSplit JAR](https://github.com/Tasseee/Split/releases/latest/download/farmsplit-1.0.0.jar)
+
+The HUD can be toggled with **H** or `/farmsplit hud`. Set a target with `/farmsplit goal 5000` and remove it with `/farmsplit goal clear`.
 
 Build logs and the temporary workflow artifact are available under the **Actions** tab.
 
