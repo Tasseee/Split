@@ -84,14 +84,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-1.0.0.jar" dist/farmsplit-1.0.0.jar
-          test -s dist/farmsplit-1.0.0.jar
+          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-1.1.0.jar" dist/farmsplit-1.1.0.jar
+          test -s dist/farmsplit-1.1.0.jar
 
       - name: Upload JAR as workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: FarmSplit-Minecraft-1.21.11
-          path: dist/farmsplit-1.0.0.jar
+          path: dist/farmsplit-1.1.0.jar
           if-no-files-found: error
           retention-days: 30
 
@@ -102,7 +102,7 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: FarmSplit build ${{ github.run_number }}
           body: "Automatisch erstellter FarmSplit-Build für Minecraft 1.21.11."
-          files: dist/farmsplit-1.0.0.jar
+          files: dist/farmsplit-1.1.0.jar
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
