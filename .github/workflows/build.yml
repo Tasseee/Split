@@ -32,6 +32,11 @@ jobs:
           test -f "$RUNNER_TEMP/farmsplit/farmsplit/build.gradle"
           test -f "$RUNNER_TEMP/farmsplit/farmsplit/src/main/java/de/farmsplit/FarmSplitClient.java"
 
+      - name: Use published Fabric Loom version
+        working-directory: ${{ runner.temp }}/farmsplit/farmsplit
+        shell: bash
+        run: sed -i 's/^loom_version=.*/loom_version=1.14.6/' gradle.properties
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
