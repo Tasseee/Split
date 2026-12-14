@@ -42,6 +42,40 @@ jobs:
         with:
           gradle-version: '9.9.4'
 
+      - name: Fix DrawContext border rendering for Minecraft 1.21.11
+        working-directory: ${{ runner.temp }}/farmsplit/farmsplit
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("src/main/java/de/farmsplit/FarmScreen.java")
+          source = path.read_text()
+          source = source.replace(
+              "ctx.drawBorder(chartX, chartY, chartW, chartH + 14, CARD_BORDER);",
+              "drawBorder(ctx, chartX, chartY, chartW, chartH + 14, CARD_BORDER);"
+          )
+          source = source.replace(
+              "ctx.drawBorder(x, y, w, 40, CARD_BORDER);",
+              "drawBorder(ctx, x, y, w, 40, CARD_BORDER);"
+          )
+          marker = "    private void card(DrawContext ctx,"
+          helper = """    private void drawBorder(DrawContext ctx, int x, int y, int w, int h, int color) {
+              ctx.fill(x, y, x + w, y + 1, color);
+              ctx.fill(x, y + h - 1, x + w, y + h, color);
+              ctx.fill(x, y, x + 1, y + h, color);
+              ctx.fill(x + w - 1, y, x + w, y + h, color);
+          }
+
+          """
+          if marker not in source:
+              raise SystemExit("FarmScreen card method not found")
+          if "ctx.drawBorder(" in source:
+              raise SystemExit("DrawContext.drawBorder usages remain")
+          if "private void drawBorder(" not in source:
+              source = source.replace(marker, helper + marker, 1)
+          path.write_text(source)
+          PY
+
       - name: Build remapped Minecraft mod JAR
         working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         run: gradle --no-daemon clean build
