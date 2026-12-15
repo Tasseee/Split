@@ -142,6 +142,13 @@ jobs:
           tar -xJf "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz" -C "$RUNNER_TEMP/farmsplit/farmsplit"
           sed -i 's/^mod_version=.*/mod_version=2.0.0/' "$RUNNER_TEMP/farmsplit/farmsplit/gradle.properties"
 
+      - name: Apply FarmSplit 2.1 forecast, Control Center and backup system
+        env:
+          FARMSPLIT_ROOT: ${{ runner.temp }}/farmsplit/farmsplit
+        run: |
+          python3 .source/farmsplit-2.1-features.py
+          sed -i 's/^mod_version=.*/mod_version=2.1.0/' "$FARMSPLIT_ROOT/gradle.properties"
+
       - name: Build remapped Minecraft mod JAR
         working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         run: gradle --no-daemon clean build
@@ -150,14 +157,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-2.0.0.jar" dist/farmsplit-2.0.0.jar
-          test -s dist/farmsplit-2.0.0.jar
+          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-2.1.0.jar" dist/farmsplit-2.1.0.jar
+          test -s dist/farmsplit-2.1.0.jar
 
       - name: Upload JAR as workflow artifact
         uses: actions/upload-artifact@v7
         with:
-          name: FarmSplit-Minecraft-1.21.11
-          path: dist/farmsplit-2.0.0.jar
+          name: FarmSplit-Minecraft-1.21.11-2.1.0
+          path: dist/farmsplit-2.1.0.jar
           if-no-files-found: error
           retention-days: 30
 
@@ -166,9 +173,9 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: build-${{ github.run_number }}
-          name: FarmSplit build ${{ github.run_number }}
-          body: "FarmSplit 2.0.0 mit Dashboard, Auszahlungshistorie, Levelsystem, Smart-Benachrichtigungen und HUD-Editor für Minecraft 1.21.11."
-          files: dist/farmsplit-2.0.0.jar
+          name: FarmSplit build ${{ github.run_number }} · v2.1.0
+          body: "FarmSplit 2.1.0 mit Gewinn-Prognose, Control Center, Statistiken, HUD-Editor und Backup/Restore für Minecraft 1.21.11."
+          files: dist/farmsplit-2.1.0.jar
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
