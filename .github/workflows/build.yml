@@ -134,7 +134,11 @@ jobs:
       - name: Apply FarmSplit 2.0 dashboard, history, levels and HUD editor
         shell: bash
         run: |
-          base64 --decode .source/farmsplit-2.0-overlay.tar.xz.b64 > "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz"
+          cat .source/farmsplit-2.0-chunk*.b64 > "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz.b64"
+          test "$(wc -c < "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz.b64")" -eq 17552
+          base64 --decode "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz.b64" > "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz"
+          echo "aaa0dfe43bbeb02dd6b0993f271f3645d762c1a390b83493441e92a48e5660fc  $RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz" | sha256sum --check
+          tar -tJf "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz"
           tar -xJf "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz" -C "$RUNNER_TEMP/farmsplit/farmsplit"
           sed -i 's/^mod_version=.*/mod_version=2.0.0/' "$RUNNER_TEMP/farmsplit/farmsplit/gradle.properties"
 
