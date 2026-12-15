@@ -131,6 +131,13 @@ jobs:
           python3 .source/farmsplit-auto-payment.py
           sed -i 's/^mod_version=.*/mod_version=1.3.0/' "$FARMSPLIT_ROOT/gradle.properties"
 
+      - name: Apply FarmSplit 2.0 dashboard, history, levels and HUD editor
+        shell: bash
+        run: |
+          base64 --decode .source/farmsplit-2.0-overlay.tar.xz.b64 > "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz"
+          tar -xJf "$RUNNER_TEMP/farmsplit-2.0-overlay.tar.xz" -C "$RUNNER_TEMP/farmsplit/farmsplit"
+          sed -i 's/^mod_version=.*/mod_version=2.0.0/' "$RUNNER_TEMP/farmsplit/farmsplit/gradle.properties"
+
       - name: Build remapped Minecraft mod JAR
         working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         run: gradle --no-daemon clean build
@@ -139,14 +146,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-1.3.0.jar" dist/farmsplit-1.3.0.jar
-          test -s dist/farmsplit-1.3.0.jar
+          cp "$RUNNER_TEMP/farmsplit/farmsplit/build/libs/farmsplit-2.0.0.jar" dist/farmsplit-2.0.0.jar
+          test -s dist/farmsplit-2.0.0.jar
 
       - name: Upload JAR as workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: FarmSplit-Minecraft-1.21.11
-          path: dist/farmsplit-1.3.0.jar
+          path: dist/farmsplit-2.0.0.jar
           if-no-files-found: error
           retention-days: 30
 
@@ -156,8 +163,8 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: FarmSplit build ${{ github.run_number }}
-          body: "FarmSplit 1.3.0 mit automatischer Server-Zahlungserkennung für Minecraft 1.21.11."
-          files: dist/farmsplit-1.3.0.jar
+          body: "FarmSplit 2.0.0 mit Dashboard, Auszahlungshistorie, Levelsystem, Smart-Benachrichtigungen und HUD-Editor für Minecraft 1.21.11."
+          files: dist/farmsplit-2.0.0.jar
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
