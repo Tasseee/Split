@@ -33,7 +33,7 @@ jobs:
           test -f "$RUNNER_TEMP/farmsplit/farmsplit/src/main/java/de/farmsplit/FarmSplitClient.java"
 
       - name: Use published Fabric Loom version
-        working-directory: \${{ runner.temp }}/farmsplit/farmsplit
+        working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         shell: bash
         run: sed -i 's/^loom_version=.*/loom_version=1.14.6/' gradle.properties
 
@@ -43,7 +43,7 @@ jobs:
           gradle-version: '9.9.4'
 
       - name: Fix DrawContext border rendering for Minecraft 1.21.11
-        working-directory: \${{ runner.temp }}/farmsplit/farmsplit
+        working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         shell: bash
         run: |
           python3 - <<'PY'
@@ -126,7 +126,7 @@ jobs:
 
       - name: Apply automatic server payment detection
         env:
-          FARMSPLIT_ROOT: \${{ runner.temp }}/farmsplit/farmsplit
+          FARMSPLIT_ROOT: ${{ runner.temp }}/farmsplit/farmsplit
         run: |
           python3 .source/farmsplit-auto-payment.py
           sed -i 's/^mod_version=.*/mod_version=1.3.0/' "$FARMSPLIT_ROOT/gradle.properties"
@@ -144,13 +144,13 @@ jobs:
 
       - name: Apply FarmSplit 2.1 forecast, Control Center and backup system
         env:
-          FARMSPLIT_ROOT: \${{ runner.temp }}/farmsplit/farmsplit
+          FARMSPLIT_ROOT: ${{ runner.temp }}/farmsplit/farmsplit
         run: |
           python3 .source/farmsplit-2.1-features.py
           sed -i 's/^mod_version=.*/mod_version=2.1.0/' "$FARMSPLIT_ROOT/gradle.properties"
 
       - name: Build remapped Minecraft mod JAR
-        working-directory: \${{ runner.temp }}/farmsplit/farmsplit
+        working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         run: gradle --no-daemon clean build
 
       - name: Prepare release file
@@ -172,10 +172,10 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: build-\${{ github.run_number }}
-          name: FarmSplit build \${{ github.run_number }} · v2.1.0
+          tag_name: build-${{ github.run_number }}
+          name: FarmSplit build ${{ github.run_number }} · v2.1.0
           body: "FarmSplit 2.1.0 mit Gewinn-Prognose, Control Center, Statistiken, HUD-Editor und Backup/Restore für Minecraft 1.21.11."
           files: dist/farmsplit-2.1.0.jar
           make_latest: true
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
