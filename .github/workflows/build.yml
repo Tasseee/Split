@@ -124,6 +124,18 @@ jobs:
           path.write_text(source)
           PY
 
+      - name: Upload source files for payment detection update
+        uses: actions/upload-artifact@v7
+        with:
+          name: FarmSplit-source-inspection
+          path: |
+            ${{ runner.temp }}/farmsplit/farmsplit/src/main/java
+            ${{ runner.temp }}/farmsplit/farmsplit/src/main/resources
+            ${{ runner.temp }}/farmsplit/farmsplit/build.gradle
+            ${{ runner.temp }}/farmsplit/farmsplit/gradle.properties
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Build remapped Minecraft mod JAR
         working-directory: ${{ runner.temp }}/farmsplit/farmsplit
         run: gradle --no-daemon clean build
